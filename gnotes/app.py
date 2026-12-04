@@ -5,7 +5,14 @@ from datetime import datetime
 from pathlib import Path
 
 from PyQt6.QtCore import QSettings, Qt
-from PyQt6.QtGui import QIcon, QKeySequence, QShortcut, QTextCursor, QTextDocument
+from PyQt6.QtGui import (
+    QAction,
+    QIcon,
+    QKeySequence,
+    QShortcut,
+    QTextCursor,
+    QTextDocument,
+)
 from PyQt6.QtWidgets import (
     QApplication,
     QDialog,
@@ -16,6 +23,7 @@ from PyQt6.QtWidgets import (
     QLabel,
     QLineEdit,
     QMainWindow,
+    QMenu,
     QMessageBox,
     QPushButton,
     QSizePolicy,
@@ -41,6 +49,16 @@ class NotesWindow(QMainWindow):
             str(Path.home() / "Documents" / "GNOTES"),
         )
         self.default_dir = Path(str(stored_dir)).expanduser()
+        stored_stealth = self.settings.value("stealth_mode", True)
+        if isinstance(stored_stealth, bool):
+            self.stealth_mode = stored_stealth
+        else:
+            self.stealth_mode = str(stored_stealth).lower() not in (
+                "0",
+                "false",
+                "no",
+                "",
+            )
         self.current_path: Path | None = None
         self.encrypted = False
         self.passphrase: str | None = None
@@ -74,12 +92,31 @@ class NotesWindow(QMainWindow):
         brand_box.setSpacing(0)
         brand = QLabel("▚ GNOTES")
         brand.setObjectName("Brand")
-        sub_brand = QLabel("// GABRIEL NOTES // LOCAL ENCRYPTED MEMORY")
-        sub_brand.setObjectName("SubBrand")
+        self.sub_brand = QLabel("// GABRIEL NOTES // LOCAL MEMORY")
+        self.sub_brand.setObjectName("SubBrand")
         brand_box.addWidget(brand)
-        brand_box.addWidget(sub_brand)
+        brand_box.addWidget(self.sub_brand)
         top_row.addLayout(brand_box)
         top_row.addStretch(1)
+        self.config_button = QPushButton("CONFIG")
+        self.config_button.setObjectName("ConfigButton")
+        self.config_button.setCursor(Qt.CursorShape.PointingHandCursor)
+        config_menu = QMenu(self.config_button)
+        self.stealth_action = QAction("Modo furtivo", self)
+        self.stealth_action.setCheckable(True)
+        self.stealth_action.setChecked(self.stealth_mode)
+        self.stealth_action.toggled.connect(self.set_stealth_mode)
+        config_menu.addAction(self.stealth_action)
+        config_menu.addSeparator()
+        folder_action = QAction("Pasta de notas...", self)
+        folder_action.triggered.connect(self.choose_folder)
+        config_menu.addAction(folder_action)
+        config_menu.addSeparator()
+        quit_action = QAction("Sair", self)
+        quit_action.triggered.connect(self.close)
+        config_menu.addAction(quit_action)
+        self.config_button.setMenu(config_menu)
+        top_row.addWidget(self.config_button)
         self.state_label = QLabel("[ PLAINTEXT ]")
         self.state_label.setObjectName("State")
         self.state_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
@@ -221,14 +258,28 @@ class NotesWindow(QMainWindow):
         frame.moveCenter(available.center())
         self.move(frame.topLeft())
 
+    def set_stealth_mode(self, enabled: bool) -> None:
+        self.stealth_mode = bool(enabled)
+        self.settings.setValue("stealth_mode", self.stealth_mode)
+        self.settings.sync()
+        self._update_all()
+
     def _update_all(self) -> None:
         self.editor.setReadOnly(self.encrypted)
         self.state_label.setText("[ ENCRYPTED ]" if self.encrypted else "[ PLAINTEXT ]")
         self.state_label.setProperty("encrypted", self.encrypted)
+        self.state_label.setVisible(not self.stealth_mode)
         self.crypt_button.setText(
             "DESCRIPTOGRAFAR" if self.encrypted else "CRIPTOGRAFAR"
         )
         self.crypt_button.setProperty("encrypted", self.encrypted)
+        self.crypt_button.setVisible(not self.stealth_mode)
+        self.mode_label.setVisible(not self.stealth_mode)
+        self.sub_brand.setText(
+            "// GABRIEL NOTES // LOCAL MEMORY"
+            if self.stealth_mode
+            else "// GABRIEL NOTES // LOCAL ENCRYPTED MEMORY"
+        )
         self._repolish(self.state_label)
         self._repolish(self.crypt_button)
         if self.current_path:
@@ -265,8 +316,11 @@ class NotesWindow(QMainWindow):
 
     def _update_title(self) -> None:
         name = self.current_path.name if self.current_path else "UNTITLED"
-        mode = "ENCRYPTED" if self.encrypted else "PLAINTEXT"
         mark = " *" if self.dirty else ""
+        if self.stealth_mode:
+            self.setWindowTitle(f"GNOTES // {name}{mark}")
+            return
+        mode = "ENCRYPTED" if self.encrypted else "PLAINTEXT"
         self.setWindowTitle(f"GNOTES // {name} // {mode}{mark}")
 
     def _on_text_changed(self) -> None:
@@ -426,10 +480,12 @@ class NotesWindow(QMainWindow):
     def _ensure_passphrase(self) -> str | None:
         if self.passphrase:
             return self.passphrase
+        title = "ACESSO" if self.stealth_mode else "CHAVE DO COFRE"
+        label = "Senha:" if self.stealth_mode else "Passphrase:"
         text, accepted = QInputDialog.getText(
             self,
-            "CHAVE DO COFRE",
-            "Passphrase:",
+            title,
+            label,
             QLineEdit.EchoMode.Password,
         )
         if not accepted or not text:
@@ -448,11 +504,12 @@ class NotesWindow(QMainWindow):
             return
         text = self.editor.toPlainText()
         if not text:
-            QMessageBox.information(
-                self,
-                "NOTA VAZIA",
-                "Escreva algo antes de criptografar.",
+            message = (
+                "Escreva algo antes de continuar."
+                if self.stealth_mode
+                else "Escreva algo antes de criptografar."
             )
+            QMessageBox.information(self, "NOTA VAZIA", message)
             return
         passphrase = self._ensure_passphrase()
         if not passphrase:
@@ -461,7 +518,14 @@ class NotesWindow(QMainWindow):
         try:
             encrypted_text = encrypt_text(text, passphrase)
         except CryptoError as exc:
-            QMessageBox.critical(self, "ERRO NA CRIPTOGRAFIA", str(exc))
+            if self.stealth_mode:
+                QMessageBox.critical(
+                    self,
+                    "ERRO",
+                    "Não foi possível processar o conteúdo.",
+                )
+            else:
+                QMessageBox.critical(self, "ERRO NA CRIPTOGRAFIA", str(exc))
             return
         finally:
             QApplication.restoreOverrideCursor()
@@ -483,7 +547,14 @@ class NotesWindow(QMainWindow):
             plain_text = decrypt_text(self.editor.toPlainText(), passphrase)
         except CryptoError as exc:
             self.passphrase = None
-            QMessageBox.critical(self, "FALHA NA DESCRIPTOGRAFIA", str(exc))
+            if self.stealth_mode:
+                QMessageBox.critical(
+                    self,
+                    "ACESSO NEGADO",
+                    "Senha incorreta ou conteúdo indisponível.",
+                )
+            else:
+                QMessageBox.critical(self, "FALHA NA DESCRIPTOGRAFIA", str(exc))
             return
         finally:
             QApplication.restoreOverrideCursor()
@@ -496,11 +567,12 @@ class NotesWindow(QMainWindow):
 
     def show_search(self) -> None:
         if self.encrypted:
-            QMessageBox.information(
-                self,
-                "NOTA CRIPTOGRAFADA",
-                "Descriptografe a nota antes de buscar.",
-            )
+            if not self.stealth_mode:
+                QMessageBox.information(
+                    self,
+                    "NOTA CRIPTOGRAFADA",
+                    "Descriptografe a nota antes de buscar.",
+                )
             return
         self.search_bar.setVisible(True)
         self.search_input.setFocus()

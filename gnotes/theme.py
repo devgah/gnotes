@@ -93,6 +93,48 @@ QPushButton#CryptButton[encrypted="true"] {
     border-color: #ff4d6d;
     color: #ff8fa3;
 }
+QPushButton#ConfigButton {
+    border-color: #103d27;
+    color: #4f9f75;
+}
+QPushButton#ConfigButton:hover {
+    border-color: #00ff9c;
+    color: #b8ffd9;
+}
+QMenu {
+    background-color: #06120b;
+    border: 1px solid #1d6b45;
+    padding: 4px;
+}
+QMenu::item {
+    background-color: transparent;
+    color: #73ffb7;
+    padding: 7px 28px 7px 16px;
+}
+QMenu::item:selected {
+    background-color: #0c5a36;
+    color: #ffffff;
+}
+QMenu::item:disabled {
+    color: #28543c;
+}
+QMenu::separator {
+    height: 1px;
+    background: #103d27;
+    margin: 4px 8px;
+}
+QMenu::indicator {
+    width: 12px;
+    height: 12px;
+}
+QMenu::indicator:checked {
+    background-color: #00ff9c;
+    border: 1px solid #00ff9c;
+}
+QMenu::indicator:unchecked {
+    background-color: #030604;
+    border: 1px solid #1d6b45;
+}
 QPlainTextEdit#Editor {
     background-color: #030604;
     color: #b8ffd9;

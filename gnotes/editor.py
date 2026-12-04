@@ -28,10 +28,7 @@ class CodeEditor(QPlainTextEdit):
         self.setTabStopDistance(self.fontMetrics().horizontalAdvance(" ") * 4)
         self.setCursorWidth(2)
         self.document().setDocumentMargin(14)
-        self.setPlaceholderText(
-            "// escreva sua nota...\n"
-            "// Ctrl+S salva  |  Ctrl+F busca  |  Ctrl+E criptografa"
-        )
+        self.setPlaceholderText("// escreva sua nota...")
         self.update_line_number_area_width(0)
         self.highlight_current_line()
 
