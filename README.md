@@ -4,8 +4,6 @@
 
 # `GNOTES`
 
-**GABRIEL NOTES** · bloco de notas local com estética de terminal e cofre opcional.
-
 `LOCAL-FIRST` · `OFFLINE` · `PYQT6` · `AES-256 + HMAC-SHA256`
 
 <br/>
@@ -30,11 +28,11 @@
 
 ## `>_` VISÃO GERAL
 
-GNOTES é um bloco de notas desktop feito para uso pessoal, offline e local. A interface segue a estética hacker/matrix: fundo escuro, verde neon, fonte monoespaçada e números de linha.
+GNOTES é um bloco de notas desktop feito para uso pessoal, offline e local. A interface segue a estética minimalista.
 
 O texto pode ser salvo normalmente ou protegido com uma passphrase. Tudo fica na sua máquina. Não existe conta, nuvem, telemetria ou sincronização.
 
-> **GNOTES = Gabriel Notes.**
+> **GNOTES**
 
 ## `>_` RECURSOS
 
