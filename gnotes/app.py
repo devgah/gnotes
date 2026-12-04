@@ -29,16 +29,16 @@ from .theme import apply_theme
 
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
-ICON_PATH = PROJECT_ROOT / "assets" / "hacker-notes.svg"
+ICON_PATH = PROJECT_ROOT / "assets" / "gnotes.svg"
 
 
 class NotesWindow(QMainWindow):
     def __init__(self) -> None:
         super().__init__()
-        self.settings = QSettings("hacker-notes", "hacker-notes")
+        self.settings = QSettings("gnotes", "gnotes")
         stored_dir = self.settings.value(
             "notes_dir",
-            str(Path.home() / "Documents" / "HackerNotes"),
+            str(Path.home() / "Documents" / "GNOTES"),
         )
         self.default_dir = Path(str(stored_dir)).expanduser()
         self.current_path: Path | None = None
@@ -46,7 +46,7 @@ class NotesWindow(QMainWindow):
         self.passphrase: str | None = None
         self.dirty = False
         self._loading = False
-        self.setWindowTitle("HACKER NOTES // UNTITLED")
+        self.setWindowTitle("GNOTES // UNTITLED")
         self.resize(1160, 720)
         self.setMinimumSize(760, 480)
         if ICON_PATH.exists():
@@ -72,9 +72,9 @@ class NotesWindow(QMainWindow):
         top_row.setSpacing(12)
         brand_box = QVBoxLayout()
         brand_box.setSpacing(0)
-        brand = QLabel("▚ HACKER NOTES")
+        brand = QLabel("▚ GNOTES")
         brand.setObjectName("Brand")
-        sub_brand = QLabel("// LOCAL ENCRYPTED MEMORY")
+        sub_brand = QLabel("// GABRIEL NOTES // LOCAL ENCRYPTED MEMORY")
         sub_brand.setObjectName("SubBrand")
         brand_box.addWidget(brand)
         brand_box.addWidget(sub_brand)
@@ -267,7 +267,7 @@ class NotesWindow(QMainWindow):
         name = self.current_path.name if self.current_path else "UNTITLED"
         mode = "ENCRYPTED" if self.encrypted else "PLAINTEXT"
         mark = " *" if self.dirty else ""
-        self.setWindowTitle(f"HACKER NOTES // {name} // {mode}{mark}")
+        self.setWindowTitle(f"GNOTES // {name} // {mode}{mark}")
 
     def _on_text_changed(self) -> None:
         if self._loading:
@@ -554,9 +554,9 @@ class NotesWindow(QMainWindow):
 
 def main() -> int:
     app = QApplication(sys.argv)
-    app.setApplicationName("Hacker Notes")
-    app.setOrganizationName("hacker-notes")
-    app.setDesktopFileName("hacker-notes")
+    app.setApplicationName("GNOTES")
+    app.setOrganizationName("gnotes")
+    app.setDesktopFileName("gnotes")
     apply_theme(app)
     window = NotesWindow()
     window.show()

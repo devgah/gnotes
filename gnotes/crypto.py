@@ -9,7 +9,7 @@ import subprocess
 import textwrap
 
 
-MAGIC = "HN-ENC-V2"
+MAGIC = "GNOTES-ENC-V2"
 KDF_ITERATIONS = 300_000
 SALT_SIZE = 16
 IV_SIZE = 16

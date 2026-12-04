@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=GNOTES
+Comment=Gabriel Notes, bloco de notas com criptografia autenticada
+Exec=gnotes
+Icon=gnotes
+Terminal=false
+Categories=Utility;TextEditor;
+Keywords=notes;notas;gnotes;gabriel;encrypt;criptografia;
+StartupNotify=true
+StartupWMClass=gnotes

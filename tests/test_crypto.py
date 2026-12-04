@@ -1,6 +1,6 @@
 import unittest
 
-from hacker_notes.crypto import (
+from gnotes.crypto import (
     CryptoError,
     decrypt_text,
     encrypt_text,
